@@ -1,0 +1,36 @@
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    links:
+      - php-fpm
+      - db
+  db:
+    image: mysql:8.0
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: lab2
+      MYSQL_DATABASE: php_slepko
+    volumes:
+      - db_data:/var/lib/mysql
+  php-fpm:
+    build:
+      context:  . 
+      dockerfile: ./.docker/php-fpm/Dockerfile
+    volumes:
+      - ./src:/var/www/html
+    expose:
+    - "9000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=php_slepko
+      - DB_USER=root
+      - DB_PASS=lab2
+      - DB_PORT=3306
+volumes:
+  db_data:
